@@ -27,6 +27,8 @@
 #include <rtt/transports/mqueue/MQLib.hpp>
 #include <rtt/transports/corba/CorbaConnPolicy.hpp>
 
+using namespace boost::placeholders;
+
 using namespace std;
 using corba::TaskContextProxy;
 

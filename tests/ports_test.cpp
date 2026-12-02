@@ -33,6 +33,8 @@
 
 #include <memory>
 
+using namespace boost::placeholders;
+
 using namespace std;
 using namespace RTT;
 using namespace RTT::detail;

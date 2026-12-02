@@ -170,6 +170,7 @@ namespace RTT
 
         void clear()
         {
+            using namespace boost::placeholders;
             os::MutexLock lock(m);
             mlist.clear_and_dispose( boost::bind(&ListLocked::give_back, this, _1) );
         }
@@ -229,6 +230,7 @@ namespace RTT
          */
         bool erase( value_t item )
         {
+            using namespace boost::placeholders;
             os::MutexLock lock(m);
             mlist.remove_and_dispose_if( boost::bind(&ListLocked::is_item, this, item, _1), boost::bind(&ListLocked::give_back, this, _1) );
             return true;
@@ -244,6 +246,7 @@ namespace RTT
         template<typename Pred>
         bool delete_if(Pred pred)
         {
+            using namespace boost::placeholders;
             os::MutexLock lock(m);
             bool deleted = false;
 
@@ -287,6 +290,7 @@ namespace RTT
         template<class Function>
         value_t find_if( Function func, value_t blank = value_t() )
         {
+            using namespace boost::placeholders;
             os::MutexLock lock(m);
             Iterator it = std::find_if(mlist.begin(), mlist.end(), boost::bind(func, boost::bind(&ListLocked::get_data, this,_1)));
             if (it != mlist.end() )

@@ -1,7 +1,6 @@
 
 include (CMakeDependentOption)
 include (CreatePCFlags)
-include (SelectOneLibrary)
 
 ###
 ### List user options first before traversing sub-directories:
@@ -24,14 +23,8 @@ endif()
 
 if (ORO_OS_USE_BOOST_THREAD)
   # Look for boost threads
-  find_package(Boost 1.36 COMPONENTS thread date_time REQUIRED)
-
-  if (NOT Boost_THREAD_FOUND)
-    message(SEND_ERROR "ORO_OS_USE_BOOST_THREAD turned on, but Boost thread library is not installed or wrong version.")
-  endif()
-
-  SELECT_ONE_LIBRARY("Boost_THREAD_LIBRARY" BOOST_THREAD_LIB)
-  list(APPEND OROCOS-RTT_LIBRARIES ${BOOST_THREAD_LIB} ${Boost_DATE_TIME_LIBRARY})
+  find_package(Boost 1.69 COMPONENTS thread date_time REQUIRED)
+  rtt_append_boost_library_files(OROCOS-RTT_LIBRARIES thread date_time)
 
 endif()
 

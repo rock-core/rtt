@@ -35,6 +35,8 @@ using namespace RTT::detail;
 #include <TaskContext.hpp>
 #include <string>
 
+using namespace boost::placeholders;
+
 using namespace RTT;
 using namespace RTT::detail;
 
