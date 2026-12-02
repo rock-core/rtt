@@ -17,4 +17,4 @@
 	SET_TARGET_PROPERTIES( testtypes_plugin PROPERTIES
 	  LINK_FLAGS "-Wl,-zdefs")
   ENDIF ()
-  target_link_libraries(testtypes_plugin orocos-rtt-${OROCOS_TARGET}_dynamic ${Boost_UNIT_TEST_FRAMEWORK_LIBRARY})
+  target_link_libraries(testtypes_plugin orocos-rtt-${OROCOS_TARGET}_dynamic Boost::unit_test_framework)

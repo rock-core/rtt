@@ -1,8 +1,6 @@
 # Modules path (for searching FindXXX.cmake files)
 list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/config")
 
-include (SelectOneLibrary)
-
 SET(CMAKE_VERSION "${CMAKE_MAJOR_VERSION}.${CMAKE_MINOR_VERSION}.${CMAKE_PATCH_VERSION}")
 MESSAGE(STATUS "CMAKE_VERSION: ${CMAKE_VERSION}")
 
@@ -37,9 +35,6 @@ ENDIF( ENABLE_CORBA AND NOT ORO_REMOTING )
 
 # Is modified by target selection below
 OPTION(OS_NO_ASM "Do not use any assembler instruction, but stick to ISO C++ as much as possible. This will exclude lock-free and atomic algorithms." OFF )
-if (OS_NO_ASM AND Boost_VERSION LESS 103600)
-  message(SEND_ERROR "OS_NO_ASM was turned on, but this requires Boost v1.36.0 or newer.")
-endif()
 
 OPTION(PLUGINS_ENABLE "Enable plugins" ON)
 OPTION(PLUGINS_STD_TYPES_SUPPORT "Enable support for the std::string and std::vector<double> types in the RTT typekit & transports." ON)
@@ -52,32 +47,34 @@ OPTION(ORO_NO_EMIT_CORBA_IOR "Do not emit CORBA IORs if name service not used" O
 #                                                         #
 ###########################################################
 
-# Look for boost We look up all components in one place because this macro does
-# not support multiple invocations in some CMake versions.
-# Boost.System is header-only since Boost 1.69 (and gone since 1.89)
-find_package(Boost 1.38 COMPONENTS filesystem unit_test_framework thread serialization)
+# Look for boost. Boost.System is header-only since Boost 1.69 (and gone since 1.89).
+find_package(Boost 1.69 REQUIRED OPTIONAL_COMPONENTS filesystem unit_test_framework thread serialization)
 
-# Look for boost
+# Appends the library files of the given Boost components to OUTPUT_LIST. Used for the libraries
+# that rtt installs: their CMake export and .pc file list the files, so that users do not need
+# Boost's imported targets.
+macro(rtt_append_boost_library_files OUTPUT_LIST)
+  foreach(_rtt_boost_component ${ARGN})
+    # reading LOCATION is still allowed for imported targets
+    get_target_property(_rtt_boost_file Boost::${_rtt_boost_component} LOCATION)
+    list(APPEND ${OUTPUT_LIST} ${_rtt_boost_file})
+  endforeach()
+endmacro()
+
 if ( PLUGINS_ENABLE )
-  if (NOT Boost_FILESYSTEM_FOUND)
+  if (NOT TARGET Boost::filesystem)
     message(SEND_ERROR "Plugins require the Boost Filesystem library, but it was not found.")
   endif()
-  list(APPEND OROCOS-RTT_INCLUDE_DIRS ${Boost_FILESYSTEM_INCLUDE_DIRS} ${Boost_SERIALIZATION_INCLUDE_DIRS})
-  list(APPEND OROCOS-RTT_LIBRARIES ${Boost_FILESYSTEM_LIBRARIES} ${Boost_SERIALIZATION_LIBRARIES})
+  rtt_append_boost_library_files(OROCOS-RTT_LIBRARIES filesystem)
+  if (TARGET Boost::serialization)
+    rtt_append_boost_library_files(OROCOS-RTT_LIBRARIES serialization)
+  endif()
 endif()
 
-if(Boost_INCLUDE_DIR)
-  #message(STATUS "Boost found in ${Boost_INCLUDE_DIR}")  # already printed by find_package(Boost)
-  list(APPEND OROCOS-RTT_INCLUDE_DIRS ${Boost_INCLUDE_DIR} )
-  if(OROCOS_TARGET STREQUAL "win32")
-    add_definitions(-DBOOST_ALL_NO_LIB)
-  endif()
-    
-  # We don't link with boost here. It depends on the options set by the user.
-  #list(APPEND OROCOS-RTT_LIBRARIES ${Boost_LIBRARIES} )
-else(Boost_INCLUDE_DIR)
-  message(FATAL_ERROR "Boost_INCLUDE_DIR not found ! Add it to your CMAKE_PREFIX_PATH !")
-endif(Boost_INCLUDE_DIR)
+list(APPEND OROCOS-RTT_INCLUDE_DIRS ${Boost_INCLUDE_DIRS})
+if(OROCOS_TARGET STREQUAL "win32")
+  add_definitions(-DBOOST_ALL_NO_LIB)
+endif()
 
 # Look for linux capabilities (7)
 find_library(LINUX_CAP_NG_LIBRARY cap-ng)
@@ -192,7 +189,6 @@ if(OROCOS_TARGET STREQUAL "gnulinux")
   set(OROPKG_OS_GNULINUX TRUE CACHE INTERNAL "This variable is exported to the rtt-config.h file to expose our target choice to the code." FORCE)
   set(OS_HAS_TLSF TRUE)
 
-  find_package(Boost 1.36 COMPONENTS thread )
   find_package(Pthread REQUIRED)
 
   include(CheckLibraryExists)
@@ -214,14 +210,11 @@ if(OROCOS_TARGET STREQUAL "macosx")
   set(OROPKG_OS_MACOSX TRUE CACHE INTERNAL "This variable is exported to the rtt-config.h file to expose our target choice to the code." FORCE)
   set(OS_HAS_TLSF TRUE)
 
-  if (NOT Boost_THREAD_FOUND)
+  if (NOT TARGET Boost::thread)
 	message(SEND_ERROR "Boost thread library not found but required on macosx.")
   endif ()
 
-  list(APPEND OROCOS-RTT_INCLUDE_DIRS ${Boost_THREAD_INCLUDE_DIRS} )
-
-  SELECT_ONE_LIBRARY("Boost_THREAD_LIBRARY" BOOST_THREAD_LIB)
-  LIST(APPEND OROCOS-RTT_USER_LINK_LIBS ${BOOST_THREAD_LIB})
+  rtt_append_boost_library_files(OROCOS-RTT_USER_LINK_LIBS thread)
 
   message( "Forcing ORO_OS_USE_BOOST_THREAD to ON")
   set( ORO_OS_USE_BOOST_THREAD ON CACHE BOOL "Forced enable use of Boost.thread on macosx." FORCE)

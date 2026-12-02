@@ -3,6 +3,11 @@
 #
 CMAKE_MINIMUM_REQUIRED(VERSION 3.10)
 
+# Find Boost via its own CMake config files (CMake's FindBoost module is deprecated)
+if(POLICY CMP0167)
+  cmake_policy(SET CMP0167 NEW)
+endif()
+
 ###################################################
 #                                                 #
 #       Start project customization section       #

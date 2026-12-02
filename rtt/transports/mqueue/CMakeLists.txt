@@ -2,7 +2,7 @@
 IF(ENABLE_MQ)
   MESSAGE( "Building MQueue Transport library (Requires Boost >= 1.37.0).")
 
-  if (NOT Boost_SERIALIZATION_FOUND)
+  if (NOT TARGET Boost::serialization)
     MESSAGE(SEND_ERROR "Can't build MQueue transport without Boost Serialization. Please install serialiation or disable MQUEUE.")
   endif()
 
@@ -35,10 +35,11 @@ IF ( BUILD_STATIC )
 ENDIF( BUILD_STATIC )
 
   ADD_LIBRARY(orocos-rtt-mqueue-${OROCOS_TARGET}_dynamic SHARED ${CPPS})
-  TARGET_LINK_LIBRARIES(orocos-rtt-mqueue-${OROCOS_TARGET}_dynamic 
+  rtt_append_boost_library_files(MQ_BOOST_LIBRARIES serialization)
+  TARGET_LINK_LIBRARIES(orocos-rtt-mqueue-${OROCOS_TARGET}_dynamic
 	orocos-rtt-${OROCOS_TARGET}_dynamic
-	${MQ_LIBRARIES} ${Boost_SERIALIZATION_LIBRARY}
-	) 
+	${MQ_LIBRARIES} ${MQ_BOOST_LIBRARIES}
+	)
   SET_TARGET_PROPERTIES( orocos-rtt-mqueue-${OROCOS_TARGET}_dynamic PROPERTIES
   DEFINE_SYMBOL "RTT_MQ_DLL_EXPORT"
   OUTPUT_NAME orocos-rtt-mqueue-${OROCOS_TARGET}
