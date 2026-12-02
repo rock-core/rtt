@@ -35,6 +35,8 @@
 #include <string>
 #include <cstdlib>
 
+using namespace boost::placeholders;
+
 using namespace RTT;
 using namespace RTT::detail;
 

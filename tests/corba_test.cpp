@@ -40,6 +40,8 @@
 
 #include <memory>
 
+using namespace boost::placeholders;
+
 using namespace std;
 using corba::TaskContextProxy;
 using corba::CorbaDispatcher;
