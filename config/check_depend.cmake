@@ -54,15 +54,16 @@ OPTION(ORO_NO_EMIT_CORBA_IOR "Do not emit CORBA IORs if name service not used" O
 
 # Look for boost We look up all components in one place because this macro does
 # not support multiple invocations in some CMake versions.
-find_package(Boost 1.38 COMPONENTS filesystem system unit_test_framework thread serialization)
+# Boost.System is header-only since Boost 1.69 (and gone since 1.89)
+find_package(Boost 1.38 COMPONENTS filesystem unit_test_framework thread serialization)
 
 # Look for boost
 if ( PLUGINS_ENABLE )
-  if (NOT Boost_FILESYSTEM_FOUND OR NOT Boost_SYSTEM_FOUND)
-    message(SEND_ERROR "Plugins require Boost Filesystem and System libraries, but they were not found.")
+  if (NOT Boost_FILESYSTEM_FOUND)
+    message(SEND_ERROR "Plugins require the Boost Filesystem library, but it was not found.")
   endif()
-  list(APPEND OROCOS-RTT_INCLUDE_DIRS ${Boost_FILESYSTEM_INCLUDE_DIRS} ${Boost_SYSTEM_INCLUDE_DIRS} ${Boost_SERIALIZATION_INCLUDE_DIRS})
-  list(APPEND OROCOS-RTT_LIBRARIES ${Boost_FILESYSTEM_LIBRARIES} ${Boost_SYSTEM_LIBRARIES} ${Boost_SERIALIZATION_LIBRARIES}) 
+  list(APPEND OROCOS-RTT_INCLUDE_DIRS ${Boost_FILESYSTEM_INCLUDE_DIRS} ${Boost_SERIALIZATION_INCLUDE_DIRS})
+  list(APPEND OROCOS-RTT_LIBRARIES ${Boost_FILESYSTEM_LIBRARIES} ${Boost_SERIALIZATION_LIBRARIES})
 endif()
 
 if(Boost_INCLUDE_DIR)
@@ -217,13 +218,10 @@ if(OROCOS_TARGET STREQUAL "macosx")
 	message(SEND_ERROR "Boost thread library not found but required on macosx.")
   endif ()
 
-  list(APPEND OROCOS-RTT_INCLUDE_DIRS ${Boost_THREAD_INCLUDE_DIRS} ${Boost_SYSTEM_INCLUDE_DIRS} )
+  list(APPEND OROCOS-RTT_INCLUDE_DIRS ${Boost_THREAD_INCLUDE_DIRS} )
 
   SELECT_ONE_LIBRARY("Boost_THREAD_LIBRARY" BOOST_THREAD_LIB)
   LIST(APPEND OROCOS-RTT_USER_LINK_LIBS ${BOOST_THREAD_LIB})
-
-  SELECT_ONE_LIBRARY("Boost_SYSTEM_LIBRARY" BOOST_SYSTEM_LIB)
-  LIST(APPEND OROCOS-RTT_USER_LINK_LIBS ${BOOST_SYSTEM_LIB})
 
   message( "Forcing ORO_OS_USE_BOOST_THREAD to ON")
   set( ORO_OS_USE_BOOST_THREAD ON CACHE BOOL "Forced enable use of Boost.thread on macosx." FORCE)
