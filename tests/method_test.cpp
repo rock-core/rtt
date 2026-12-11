@@ -28,6 +28,8 @@
 #include "unit.hpp"
 #include "operations_fixture.hpp"
 
+using namespace boost::placeholders;
+
 /**
  * This test suite tests the RTT::OperationCaller object's LocalOperationCaller implementation.
  */

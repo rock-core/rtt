@@ -41,6 +41,8 @@
 #include <string>
 #include <stdlib.h>
 
+using namespace boost::placeholders;
+
 using namespace RTT;
 using namespace RTT::detail;
 

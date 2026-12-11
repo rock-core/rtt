@@ -22,6 +22,8 @@
 #include <internal/ListLocked.hpp>
 #include <boost/bind/protect.hpp>
 #include <rtt-detail-fwd.hpp>
+
+using namespace boost::placeholders;
 using namespace RTT::detail;
 
 using namespace std;
